@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --color-space-void: #02020e;
+  --color-space-deep: #050520;
+  --color-space-dark: #0a0a2e;
+  --color-space-mid: #131342;
+  --color-neon-blue: #00d4ff;
+  --color-neon-cyan: #4dffff;
+  --color-neon-purple: #7b2ff7;
+  --color-neon-magenta: #ff2fe0;
+  --color-star-white: #e8e8ff;
+  --color-star-dim: #8d8db5;
+  --color-mission-amber: #ffb547;
+
+  --font-heading: "Orbitron", "Arial", sans-serif;
+  --font-body: "Space Mono", "Courier New", monospace;
+}
+
+html {
+  background: var(--color-space-void);
+  color: var(--color-star-white);
+  font-family: var(--font-body);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(123, 47, 247, 0.18), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 0% 60%, rgba(0, 212, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(255, 47, 224, 0.06), transparent 60%),
+    var(--color-space-void);
+}
+
+/* Subtle film grain — lifts flat black backgrounds */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.9  0 0 0 0 0.9  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Reusable HUD/scan utilities */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(0, 212, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+}
+
+.scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: screen;
+}
+
+.text-glow-blue {
+  text-shadow:
+    0 0 12px rgba(0, 212, 255, 0.55),
+    0 0 38px rgba(0, 212, 255, 0.25);
+}
+
+.text-glow-purple {
+  text-shadow:
+    0 0 14px rgba(123, 47, 247, 0.65),
+    0 0 42px rgba(123, 47, 247, 0.35);
+}
+
+.box-glow-blue {
+  box-shadow:
+    0 0 0 1px rgba(0, 212, 255, 0.35),
+    0 0 24px -2px rgba(0, 212, 255, 0.45),
+    inset 0 0 24px -8px rgba(0, 212, 255, 0.35);
+}
+
+.gradient-text {
+  background: linear-gradient(
+    100deg,
+    #e8e8ff 0%,
+    #4dffff 35%,
+    #7b2ff7 70%,
+    #ff2fe0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.corner-bracket {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--color-neon-blue);
+  border-style: solid;
+  border-width: 0;
+}
+.corner-bracket.tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
+.corner-bracket.tr { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
+.corner-bracket.bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
+.corner-bracket.br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
+
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbit-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes hud-blink {
+  0%, 60%, 100% { opacity: 1; }
+  61%, 80%      { opacity: 0.15; }
+}
+@keyframes scan-sweep {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.orbit-spin       { animation: orbit-spin 32s linear infinite; }
+.orbit-spin-rev   { animation: orbit-spin-rev 48s linear infinite; }
+.hud-blink        { animation: hud-blink 4.6s ease-in-out infinite; }
+
+::selection {
+  background: var(--color-neon-purple);
+  color: var(--color-star-white);
+}
+
+/* Custom scrollbar — feels like an instrument panel */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-space-void); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-neon-purple), var(--color-neon-blue));
+  border: 2px solid var(--color-space-void);
+  border-radius: 999px;
+}

@@ -1,0 +1,144 @@
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface Stat {
+  value: number;
+  display: (n: number) => string;
+  label: string;
+  unit: string;
+  caption: string;
+}
+
+const STATS: Stat[] = [
+  {
+    value: 547,
+    display: (n) => `${Math.round(n)}+`,
+    label: "Active Missions",
+    unit: "DEEP-SPACE PROBES",
+    caption: "Telemetry sustained · 24h cycle",
+  },
+  {
+    value: 8,
+    display: (n) => Math.round(n).toString(),
+    label: "Charted Planets",
+    unit: "SOL SYSTEM",
+    caption: "Heliopause to Oort cloud",
+  },
+  {
+    value: 13.8,
+    display: (n) => `${n.toFixed(1)}B`,
+    label: "Years of Light",
+    unit: "OBSERVABLE BACKWASH",
+    caption: "Cosmic microwave horizon",
+  },
+  {
+    value: 100,
+    display: (n) => `${Math.round(n)}B`,
+    label: "Catalogued Stars",
+    unit: "GAIA · MILKY WAY",
+    caption: "Within local arm survey",
+  },
+];
+
+export default function StatsCounter() {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
+      const items = root.querySelectorAll<HTMLDivElement>("[data-stat]");
+      items.forEach((item, i) => {
+        const target = Number(item.dataset.target);
+        const isFloat = target % 1 !== 0;
+        const counter = item.querySelector<HTMLElement>("[data-counter]");
+        const bar = item.querySelector<HTMLElement>("[data-bar]");
+        const stat = STATS[i];
+        if (!counter || !bar) return;
+
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: target,
+          duration: 2.4,
+          ease: "power3.out",
+          delay: i * 0.12,
+          snap: isFloat ? { v: 0.1 } : { v: 1 },
+          scrollTrigger: {
+            trigger: item,
+            start: "top 80%",
+            toggleActions: "play none none reverse",
+          },
+          onUpdate: () => {
+            counter.textContent = stat.display(obj.v);
+          },
+        });
+
+        gsap.fromTo(
+          bar,
+          { width: "0%" },
+          {
+            width: "100%",
+            duration: 2.6,
+            ease: "expo.out",
+            delay: i * 0.12,
+            scrollTrigger: {
+              trigger: item,
+              start: "top 80%",
+              toggleActions: "play none none reverse",
+            },
+          },
+        );
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div
+      ref={rootRef}
+      className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4"
+    >
+      {STATS.map((s, i) => (
+        <div
+          key={s.label}
+          data-stat
+          data-target={s.value}
+          className="relative flex flex-col"
+        >
+          <div className="flex items-center gap-3 font-body text-[10px] uppercase tracking-[0.3em] text-star-dim">
+            <span className="text-neon-blue">0{i + 1}</span>
+            <span className="h-px flex-1 bg-neon-blue/20" />
+            <span>{s.unit}</span>
+          </div>
+
+          <div className="mt-5 flex items-end gap-2">
+            <span
+              data-counter
+              className="font-heading text-5xl font-black leading-none tracking-tight text-star-white text-glow-blue sm:text-6xl"
+            >
+              0
+            </span>
+          </div>
+
+          <p className="mt-3 font-heading text-sm uppercase tracking-[0.28em] text-star-white/90">
+            {s.label}
+          </p>
+          <p className="mt-1 font-body text-xs text-star-dim">{s.caption}</p>
+
+          <div className="mt-6 h-[3px] w-full overflow-hidden rounded-full bg-neon-blue/10">
+            <div
+              data-bar
+              className="h-full origin-left rounded-full bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple shadow-[0_0_18px_-2px_var(--color-neon-blue)]"
+              style={{ width: 0 }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
