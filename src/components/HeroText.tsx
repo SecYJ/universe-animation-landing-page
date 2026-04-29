@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroTextProps {
   headline?: string;
@@ -17,76 +20,91 @@ export default function HeroText({
     if (!root) return;
 
     const ctx = gsap.context(() => {
-      const letters = root.querySelectorAll<HTMLSpanElement>("[data-letter]");
-      const subtitle = root.querySelector<HTMLElement>("[data-sub]");
+      const boot = root.querySelector<HTMLElement>("[data-boot]");
+      const burst = root.querySelector<HTMLElement>("[data-burst]");
       const eyebrow = root.querySelector<HTMLElement>("[data-eyebrow]");
+      const letters = root.querySelectorAll<HTMLSpanElement>("[data-letter]");
+      const scanner = root.querySelector<HTMLElement>("[data-scanner]");
+      const subtitle = root.querySelector<HTMLElement>("[data-sub]");
       const meta = root.querySelectorAll<HTMLElement>("[data-meta]");
       const ring = root.querySelector<HTMLElement>("[data-ring]");
 
+      // Initial states
+      gsap.set([letters, subtitle, meta], { opacity: 0 });
+      gsap.set(letters, { y: 12, filter: "blur(14px)" });
+      gsap.set(scanner, { yPercent: -110, opacity: 0 });
+      gsap.set(burst, { opacity: 0, scale: 0.05 });
+      gsap.set(eyebrow, { opacity: 0, y: -10 });
+
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(eyebrow, {
-        opacity: 0,
-        y: -16,
-        duration: 0.7,
-      })
-        .from(
-          letters,
-          {
-            opacity: 0,
-            y: () => gsap.utils.random(-90, 90),
-            x: () => gsap.utils.random(-60, 60),
-            rotateZ: () => gsap.utils.random(-25, 25),
-            scale: 0.6,
-            filter: "blur(14px)",
-            stagger: { each: 0.05, from: "random" },
-            duration: 0.9,
+      // Beat 1: boot
+      tl.to(boot, { opacity: 1, duration: 0.05 })
+        .to(boot, { opacity: 0.25, duration: 0.1 }, "+=0.15")
+        .to(boot, { opacity: 1, duration: 0.05 })
+        .to(boot, { opacity: 0, duration: 0.25 }, "+=0.25");
+
+      // Beat 2: warp burst from center
+      tl.to(burst, { opacity: 1, scale: 1, duration: 0.45, ease: "power2.out" }, "<0.05")
+        .to(burst, { opacity: 0, scale: 4, duration: 0.7, ease: "power2.in" }, ">-0.1");
+
+      // Eyebrow + ring fade in alongside burst
+      tl.to(eyebrow, { opacity: 1, y: 0, duration: 0.6 }, "<")
+        .from(ring, { opacity: 0, scale: 0.6, duration: 1.0, ease: "power2.out" }, "<");
+
+      // Beat 3: scanner sweeps top → bottom while letters develop
+      tl.to(scanner, { opacity: 0.85, duration: 0.05 }, ">-0.15")
+        .to(scanner, { yPercent: 110, duration: 1.2, ease: "power2.inOut" }, "<");
+
+      // Letters: stagger reveal anchored to scanner progress
+      tl.to(
+        letters,
+        {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 0.5,
+          stagger: { each: 0.04, from: "start" },
+          ease: "power2.out",
+        },
+        "<0.05",
+      );
+
+      tl.to(scanner, { opacity: 0, duration: 0.2 }, ">-0.05");
+
+      // Glow pulse
+      tl.to(
+        letters,
+        {
+          keyframes: {
+            textShadow: [
+              "0 0 0 rgba(0,212,255,0)",
+              "0 0 32px rgba(0,212,255,0.85), 0 0 78px rgba(123,47,247,0.55)",
+              "0 0 14px rgba(0,212,255,0.5), 0 0 36px rgba(123,47,247,0.3)",
+            ],
           },
-          "<0.2",
-        )
-        .to(
-          letters,
-          {
-            keyframes: {
-              textShadow: [
-                "0 0 0px rgba(0,212,255,0)",
-                "0 0 28px rgba(0,212,255,0.85), 0 0 70px rgba(123,47,247,0.6)",
-                "0 0 14px rgba(0,212,255,0.5), 0 0 36px rgba(123,47,247,0.3)",
-              ],
-            },
-            duration: 1.3,
-            ease: "sine.inOut",
-          },
-          ">-0.2",
-        )
-        .from(
-          subtitle,
-          {
-            opacity: 0,
-            y: 30,
-            duration: 0.9,
-          },
-          "<0.1",
-        )
-        .from(
-          meta,
-          {
-            opacity: 0,
-            y: 12,
-            stagger: 0.08,
-            duration: 0.6,
-          },
-          "<0.2",
-        )
-        .from(
-          ring,
-          {
-            opacity: 0,
-            scale: 0.6,
-            duration: 1.2,
-          },
-          0.3,
-        );
+          duration: 1.4,
+          ease: "sine.inOut",
+        },
+        ">-0.2",
+      );
+
+      // Subtitle + meta
+      tl.to(subtitle, { opacity: 1, y: 0, duration: 0.8 }, "<0.1");
+      gsap.set(subtitle, { y: 30 });
+      tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, "<0.2");
+      gsap.set(meta, { y: 12 });
+
+      // Recede on scroll
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom 30%",
+        scrub: true,
+        animation: gsap
+          .timeline()
+          .to(root, { scale: 0.85, opacity: 0, ease: "none" }),
+      });
     }, root);
 
     return () => ctx.revert();
@@ -109,6 +127,28 @@ export default function HeroText({
         <div className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-neon-purple shadow-[0_0_18px_var(--color-neon-purple)]" />
       </div>
 
+      {/* Boot text */}
+      <div
+        data-boot
+        className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 font-body text-[10px] uppercase tracking-[0.5em] text-neon-blue"
+        style={{ opacity: 0 }}
+      >
+        ÆTHER · MISSION CONTROL · BOOT
+      </div>
+
+      {/* Warp burst */}
+      <div
+        data-burst
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[60vw] w-[60vw] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(0,212,255,0.85) 0%, rgba(123,47,247,0.6) 35%, rgba(255,47,224,0) 70%)",
+          filter: "blur(8px)",
+          mixBlendMode: "screen",
+        }}
+      />
+
       <div
         data-eyebrow
         className="mb-8 inline-flex items-center gap-3 rounded-full border border-neon-blue/30 bg-space-deep/60 px-4 py-1.5 font-body text-[10px] uppercase tracking-[0.4em] text-neon-blue/90 backdrop-blur"
@@ -119,21 +159,35 @@ export default function HeroText({
         <span>T-00:00:01</span>
       </div>
 
-      <h1
-        aria-label={headline}
-        className="font-heading text-[clamp(2.4rem,9vw,7.5rem)] font-black leading-[0.95] tracking-[0.04em] text-star-white"
-      >
-        {chars.map((c, i) => (
-          <span
-            key={i}
-            data-letter
-            className="inline-block will-change-transform"
-            style={{ display: c === " " ? "inline" : "inline-block" }}
-          >
-            {c === " " ? " " : c}
-          </span>
-        ))}
-      </h1>
+      {/* Scanner line + headline */}
+      <div className="relative">
+        <div
+          data-scanner
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[-12%] top-0 h-[120%]"
+          style={{
+            background:
+              "linear-gradient(180deg, transparent 0%, rgba(0,212,255,0.3) 45%, rgba(0,212,255,0.85) 50%, rgba(0,212,255,0.3) 55%, transparent 100%)",
+            filter: "blur(6px)",
+            mixBlendMode: "screen",
+          }}
+        />
+        <h1
+          aria-label={headline}
+          className="font-heading text-[clamp(2.4rem,9vw,7.5rem)] font-black leading-[0.95] tracking-[0.04em] text-star-white"
+        >
+          {chars.map((c, i) => (
+            <span
+              key={i}
+              data-letter
+              className="inline-block will-change-transform"
+              style={{ display: c === " " ? "inline" : "inline-block" }}
+            >
+              {c === " " ? " " : c}
+            </span>
+          ))}
+        </h1>
+      </div>
 
       <p
         data-sub
