@@ -22,6 +22,7 @@ let initialized = false;
 let lastY = 0;
 let lastT = 0;
 let raf = 0;
+let trigger: ScrollTrigger | null = null;
 
 export function initScrollState(): void {
   if (initialized || typeof window === "undefined") return;
@@ -30,7 +31,7 @@ export function initScrollState(): void {
   lastY = window.scrollY;
   lastT = performance.now();
 
-  ScrollTrigger.create({
+  trigger = ScrollTrigger.create({
     trigger: document.body,
     start: "top top",
     end: "bottom bottom",
@@ -64,5 +65,15 @@ export function initScrollState(): void {
 
 export function disposeScrollState(): void {
   if (raf) cancelAnimationFrame(raf);
+  raf = 0;
+  if (trigger) {
+    trigger.kill();
+    trigger = null;
+  }
+  scrollState.progress = 0;
+  scrollState.velocity = 0;
+  scrollState.warp = 0;
+  lastY = 0;
+  lastT = 0;
   initialized = false;
 }

@@ -1,5 +1,5 @@
 // src/components/three/Nebula.tsx
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { nebulaVertex, nebulaFragment } from "./shaders/nebula.glsl";
@@ -23,6 +23,12 @@ export default function Nebula() {
       }),
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
 
   useFrame((_, dt) => {
     material.uniforms.uTime.value += Math.min(0.05, dt);

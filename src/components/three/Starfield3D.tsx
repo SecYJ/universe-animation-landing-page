@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { starVertex, starFragment } from "./shaders/star.glsl";
@@ -76,13 +76,18 @@ export default function Starfield3D({
     [],
   );
 
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      material.dispose();
+    };
+  }, [geometry, material]);
+
   useFrame((_, dt) => {
     const u = material.uniforms;
     u.uTime.value += Math.min(0.05, dt);
     u.uWarp.value = scrollState.warp;
-    const fwd = new THREE.Vector3();
-    camera.getWorldDirection(fwd);
-    u.uCameraForward.value.copy(fwd);
+    camera.getWorldDirection(u.uCameraForward.value);
   });
 
   return <points ref={ref} geometry={geometry} material={material} />;

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import Starfield3D from "./Starfield3D";
@@ -20,14 +20,15 @@ function isMobile() {
 }
 
 export default function UniverseScene() {
+  const [mobile, setMobile] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
   useEffect(() => {
     initScrollState();
+    setMobile(window.matchMedia("(max-width: 768px)").matches);
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  const mobile = typeof window !== "undefined" && isMobile();
-  const reduced =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dpr: [number, number] = [1, 1.5];
 
   return (
