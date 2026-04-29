@@ -32,8 +32,11 @@ export default function HeroText({
       // Initial states
       gsap.set([letters, subtitle, meta], { opacity: 0 });
       gsap.set(letters, { y: 12, filter: "blur(14px)" });
+      gsap.set(subtitle, { y: 30 });
+      gsap.set(meta, { y: 12 });
       gsap.set(scanner, { yPercent: -110, opacity: 0 });
       gsap.set(burst, { opacity: 0, scale: 0.05 });
+      gsap.set(ring, { opacity: 0, scale: 0.6 });
       gsap.set(eyebrow, { opacity: 0, y: -10 });
 
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -50,7 +53,7 @@ export default function HeroText({
 
       // Eyebrow + ring fade in alongside burst
       tl.to(eyebrow, { opacity: 1, y: 0, duration: 0.6 }, "<")
-        .from(ring, { opacity: 0, scale: 0.6, duration: 1.0, ease: "power2.out" }, "<");
+        .to(ring, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }, "<");
 
       // Beat 3: scanner sweeps top → bottom while letters develop
       tl.to(scanner, { opacity: 0.85, duration: 0.05 }, ">-0.15")
@@ -91,9 +94,7 @@ export default function HeroText({
 
       // Subtitle + meta
       tl.to(subtitle, { opacity: 1, y: 0, duration: 0.8 }, "<0.1");
-      gsap.set(subtitle, { y: 30 });
       tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, "<0.2");
-      gsap.set(meta, { y: 12 });
 
       // Recede on scroll
       ScrollTrigger.create({
@@ -119,6 +120,7 @@ export default function HeroText({
         data-ring
         aria-hidden="true"
         className="pointer-events-none absolute -top-32 left-1/2 -z-10 h-[520px] w-[520px] -translate-x-1/2 sm:h-[680px] sm:w-[680px]"
+        style={{ opacity: 0 }}
       >
         <div className="absolute inset-0 rounded-full border border-neon-blue/20 orbit-spin" />
         <div className="absolute inset-6 rounded-full border border-dashed border-neon-purple/30 orbit-spin-rev" />
@@ -152,6 +154,7 @@ export default function HeroText({
       <div
         data-eyebrow
         className="mb-8 inline-flex items-center gap-3 rounded-full border border-neon-blue/30 bg-space-deep/60 px-4 py-1.5 font-body text-[10px] uppercase tracking-[0.4em] text-neon-blue/90 backdrop-blur"
+        style={{ opacity: 0 }}
       >
         <span className="hud-blink h-1.5 w-1.5 rounded-full bg-neon-blue shadow-[0_0_10px_var(--color-neon-blue)]" />
         Mission Control · Online
