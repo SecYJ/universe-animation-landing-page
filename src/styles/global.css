@@ -152,3 +152,38 @@ body::before {
   border: 2px solid var(--color-space-void);
   border-radius: 999px;
 }
+
+@keyframes scanline-sweep {
+  0%   { transform: translateY(-105%); opacity: 0; }
+  10%  { opacity: 0.85; }
+  90%  { opacity: 0.85; }
+  100% { transform: translateY(105%); opacity: 0; }
+}
+
+@keyframes white-flash {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ignite-flare {
+  0%   { transform: scale(0.4); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.scanline-sweep { animation: scanline-sweep 1.4s cubic-bezier(.7,0,.3,1) forwards; }
+.white-flash    { animation: white-flash 0.32s ease-out forwards; }
+.ignite-flare   { animation: ignite-flare 0.9s ease-out forwards; }
+
+.letter-pre {
+  filter: blur(14px);
+  opacity: 0;
+  transform: translateY(8px);
+}
+.letter-lit {
+  filter: blur(0);
+  opacity: 1;
+  transform: translateY(0);
+  transition: filter 0.45s ease-out, opacity 0.4s ease-out, transform 0.5s ease-out;
+}
