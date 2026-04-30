@@ -93,21 +93,27 @@ export default function StatsCounter() {
             },
           }, "<");
 
-        gsap.fromTo(
-          bar,
-          { width: "0%" },
-          {
-            width: "100%",
-            duration: 2.6,
-            ease: "expo.out",
-            delay: i * 0.12,
-            scrollTrigger: {
-              trigger: item,
-              start: "top 80%",
-              toggleActions: "play none none reverse",
-            },
-          },
-        );
+        const comet = item.querySelector<HTMLElement>("[data-comet]");
+        if (!comet) return;
+
+        gsap.timeline({
+          scrollTrigger: { trigger: item, start: "top 80%", toggleActions: "play none none reverse" },
+          delay: i * 0.18,
+        })
+          .set(comet, { left: "0%", opacity: 0 })
+          .to(comet, { opacity: 1, duration: 0.2 }, 0)
+          .fromTo(
+            bar,
+            { width: "0%" },
+            { width: "100%", duration: 2.4, ease: "expo.out" },
+            0,
+          )
+          .to(
+            comet,
+            { left: "100%", duration: 2.4, ease: "expo.out" },
+            0,
+          )
+          .to(comet, { opacity: 0, duration: 0.4, ease: "power2.in" }, 2.0);
       });
     }, root);
 
@@ -146,11 +152,23 @@ export default function StatsCounter() {
           </p>
           <p className="mt-1 font-body text-xs text-star-dim">{s.caption}</p>
 
-          <div className="mt-6 h-[3px] w-full overflow-hidden rounded-full bg-neon-blue/10">
+          <div className="relative mt-6 h-[3px] w-full overflow-visible rounded-full bg-neon-blue/10">
             <div
               data-bar
-              className="h-full origin-left rounded-full bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple shadow-[0_0_18px_-2px_var(--color-neon-blue)]"
+              className="absolute inset-y-0 left-0 origin-left rounded-full bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple shadow-[0_0_18px_-2px_var(--color-neon-blue)]"
               style={{ width: 0 }}
+            />
+            <div
+              data-comet
+              aria-hidden="true"
+              className="absolute -top-[4px] left-0 h-[11px] w-[11px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(0,212,255,0.85) 50%, rgba(123,47,247,0) 80%)",
+                filter: "blur(0.5px)",
+                boxShadow: "0 0 18px rgba(0,212,255,0.9)",
+                opacity: 0,
+              }}
             />
           </div>
         </div>
