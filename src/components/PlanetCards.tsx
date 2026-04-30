@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { hoverRefs } from "../lib/planetHover";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,59 +13,36 @@ interface Planet {
   radius: string;
   orbit: string;
   signal: number;
-  surface: string; // CSS background gradient
+  colorA: string;
+  colorB: string;
+  atmo: string;
   ring?: boolean;
   glow: string;
 }
 
 const PLANETS: Planet[] = [
   {
-    catalog: "EX-001",
-    name: "KEPLER-186f",
-    classification: "Terrestrial · Habitable Zone",
-    distance: "582 ly",
-    radius: "1.17 R⊕",
-    orbit: "129.9 d",
-    signal: 0.82,
-    surface:
-      "radial-gradient(circle at 32% 30%, #ffd9a8 0%, #c97a3a 28%, #6b3010 60%, #1a0606 100%)",
+    catalog: "EX-001", name: "KEPLER-186f", classification: "Terrestrial · Habitable Zone",
+    distance: "582 ly", radius: "1.17 R⊕", orbit: "129.9 d", signal: 0.82,
+    colorA: "#ffd9a8", colorB: "#6b3010", atmo: "#ffb547",
     glow: "0 0 90px -10px rgba(255, 181, 71, 0.55)",
   },
   {
-    catalog: "EX-014",
-    name: "PROXIMA-b",
-    classification: "Rocky · Tidally Locked",
-    distance: "4.24 ly",
-    radius: "1.07 R⊕",
-    orbit: "11.2 d",
-    signal: 0.94,
-    surface:
-      "radial-gradient(circle at 28% 32%, #b9e6ff 0%, #0099d8 22%, #062b56 60%, #02020e 100%)",
+    catalog: "EX-014", name: "PROXIMA-b", classification: "Rocky · Tidally Locked",
+    distance: "4.24 ly", radius: "1.07 R⊕", orbit: "11.2 d", signal: 0.94,
+    colorA: "#b9e6ff", colorB: "#062b56", atmo: "#00d4ff",
     glow: "0 0 90px -10px rgba(0, 212, 255, 0.6)",
   },
   {
-    catalog: "EX-039",
-    name: "TRAPPIST-1e",
-    classification: "Terrestrial · Atmosphere TBD",
-    distance: "40.66 ly",
-    radius: "0.92 R⊕",
-    orbit: "6.10 d",
-    signal: 0.71,
-    surface:
-      "radial-gradient(circle at 30% 28%, #f0c8ff 0%, #a14ce6 25%, #4b1492 60%, #100333 100%)",
-    glow: "0 0 90px -10px rgba(123, 47, 247, 0.6)",
-    ring: true,
+    catalog: "EX-039", name: "TRAPPIST-1e", classification: "Terrestrial · Atmosphere TBD",
+    distance: "40.66 ly", radius: "0.92 R⊕", orbit: "6.10 d", signal: 0.71,
+    colorA: "#f0c8ff", colorB: "#100333", atmo: "#7b2ff7",
+    glow: "0 0 90px -10px rgba(123, 47, 247, 0.6)", ring: true,
   },
   {
-    catalog: "EX-077",
-    name: "HD 209458 b",
-    classification: "Hot Jupiter · Inflated",
-    distance: "159 ly",
-    radius: "1.36 R♃",
-    orbit: "3.52 d",
-    signal: 0.66,
-    surface:
-      "radial-gradient(circle at 34% 28%, #ffbcd9 0%, #ff4d9d 26%, #92114c 60%, #1a020c 100%)",
+    catalog: "EX-077", name: "HD 209458 b", classification: "Hot Jupiter · Inflated",
+    distance: "159 ly", radius: "1.36 R♃", orbit: "3.52 d", signal: 0.66,
+    colorA: "#ffbcd9", colorB: "#1a020c", atmo: "#ff2fe0",
     glow: "0 0 90px -10px rgba(255, 47, 224, 0.55)",
   },
 ];
@@ -109,7 +87,6 @@ export default function PlanetCards() {
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget;
     const inner = card.querySelector<HTMLDivElement>("[data-tilt]");
-    const planet = card.querySelector<HTMLDivElement>("[data-planet]");
     if (!inner) return;
     const rect = card.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
@@ -123,26 +100,22 @@ export default function PlanetCards() {
       ease: "power2.out",
       transformPerspective: 1200,
     });
-    if (planet) {
-      gsap.to(planet, {
-        x: (px - 0.5) * 14,
-        y: (py - 0.5) * 14,
-        duration: 0.5,
-        ease: "power2.out",
-      });
-    }
+    // inside handleMouseMove, after existing tilt logic:
+    const slot = e.currentTarget.querySelector<HTMLElement>("[data-planet-slot]");
+    const cat = slot?.getAttribute("data-planet-slot");
+    if (cat && hoverRefs[cat]) hoverRefs[cat].current = 1;
   };
 
   const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = e.currentTarget;
     const inner = card.querySelector<HTMLDivElement>("[data-tilt]");
-    const planet = card.querySelector<HTMLDivElement>("[data-planet]");
     if (inner) {
       gsap.to(inner, { rotateX: 0, rotateY: 0, duration: 0.7, ease: "elastic.out(1, 0.6)" });
     }
-    if (planet) {
-      gsap.to(planet, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.6)" });
-    }
+    // inside handleMouseLeave, after existing reset:
+    const slot = e.currentTarget.querySelector<HTMLElement>("[data-planet-slot]");
+    const cat = slot?.getAttribute("data-planet-slot");
+    if (cat && hoverRefs[cat]) hoverRefs[cat].current = 0;
   };
 
   return (
@@ -154,10 +127,6 @@ export default function PlanetCards() {
       {PLANETS.map((p, i) => {
         const cardStyle: CSSProperties = {
           transformStyle: "preserve-3d",
-        };
-        const planetStyle: CSSProperties = {
-          background: p.surface,
-          boxShadow: `${p.glow}, inset -14px -16px 40px rgba(0,0,0,0.55), inset 8px 8px 24px rgba(255,255,255,0.05)`,
         };
 
         return (
@@ -191,7 +160,11 @@ export default function PlanetCards() {
               </div>
 
               {/* Planet visual */}
-              <div className="relative mx-auto mt-6 mb-6 aspect-square w-full max-w-[180px]">
+              <div
+                className="relative mx-auto mt-6 mb-6 aspect-square w-full max-w-[180px]"
+                data-planet-slot={p.catalog}
+                data-planet-atmo={p.glow}
+              >
                 <div className="absolute inset-0 rounded-full border border-dashed border-neon-blue/25 orbit-spin-rev" />
                 {p.ring && (
                   <div
@@ -200,18 +173,12 @@ export default function PlanetCards() {
                     aria-hidden="true"
                   />
                 )}
-                <div
-                  data-planet
-                  className="absolute inset-3 rounded-full will-change-transform"
-                  style={planetStyle}
-                  aria-hidden="true"
-                />
-                {/* Highlight */}
+                {/* WebGL planet renders here, aligned by data-planet-slot */}
                 <div
                   className="pointer-events-none absolute inset-3 rounded-full"
                   style={{
                     background:
-                      "radial-gradient(circle at 30% 28%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 35%)",
+                      "radial-gradient(circle at 30% 28%, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0) 35%)",
                   }}
                 />
               </div>
