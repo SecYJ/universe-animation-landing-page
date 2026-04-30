@@ -60,22 +60,38 @@ export default function StatsCounter() {
         const stat = STATS[i];
         if (!counter || !bar) return;
 
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: target,
-          duration: 2.4,
-          ease: "power3.out",
-          delay: i * 0.12,
-          snap: isFloat ? { v: 0.1 } : { v: 1 },
-          scrollTrigger: {
-            trigger: item,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-          onUpdate: () => {
-            counter.textContent = stat.display(obj.v);
-          },
-        });
+        const phase = { jitter: 1, v: 0 };
+        gsap.timeline({
+          scrollTrigger: { trigger: item, start: "top 80%", toggleActions: "play none none reverse" },
+          delay: i * 0.18,
+        })
+          // Phase 1: jitter — random digits for ~1.0s
+          .to(phase, {
+            jitter: 0,
+            duration: 1.05,
+            ease: "power2.in",
+            onUpdate: () => {
+              if (phase.jitter > 0.05) {
+                const fake = Math.random() * target * 1.4;
+                counter.textContent = stat.display(fake);
+              }
+            },
+          })
+          // Phase 2: lock-in — count from 0 → target
+          .to(phase, {
+            v: target,
+            duration: 1.4,
+            ease: "expo.out",
+            snap: isFloat ? { v: 0.1 } : { v: 1 },
+            onUpdate: () => {
+              counter.textContent = stat.display(phase.v);
+            },
+            onComplete: () => {
+              // Lock ping — small flash
+              counter.classList.add("ignite-flare");
+              setTimeout(() => counter.classList.remove("ignite-flare"), 900);
+            },
+          }, "<");
 
         gsap.fromTo(
           bar,
