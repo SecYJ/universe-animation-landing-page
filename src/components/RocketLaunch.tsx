@@ -9,23 +9,16 @@ export const rocketState = {
   ignition: { current: 0 },
 };
 
-const FLAME_COUNT = 18;
-
 export default function RocketLaunch() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const rocketRef = useRef<HTMLDivElement | null>(null);
   const skyRef = useRef<HTMLDivElement | null>(null);
-  const flamesRef = useRef<Array<HTMLDivElement | null>>([]);
-  const trailRef = useRef<HTMLDivElement | null>(null);
   const headlineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-    const rocket = rocketRef.current;
     const sky = skyRef.current;
-    const trail = trailRef.current;
     const headline = headlineRef.current;
-    if (!section || !rocket || !sky) return;
+    if (!section || !sky) return;
 
     const ctx = gsap.context(() => {
       // Background gradient scrub: deep space → magenta dawn
@@ -47,62 +40,6 @@ export default function RocketLaunch() {
           },
         },
       );
-
-      // Rocket flight path — bottom to top with slight rotation
-      gsap.fromTo(
-        rocket,
-        { yPercent: 60, xPercent: -50, rotate: -3, scale: 0.9 },
-        {
-          yPercent: -120,
-          rotate: 4,
-          scale: 1.05,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.6,
-          },
-        },
-      );
-
-      // Trail intensity grows as rocket climbs
-      if (trail) {
-        gsap.fromTo(
-          trail,
-          { opacity: 0.2, scaleY: 0.6 },
-          {
-            opacity: 1,
-            scaleY: 1.4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top bottom",
-              end: "bottom 40%",
-              scrub: true,
-            },
-          },
-        );
-      }
-
-      // Animated flame plume — looping particles
-      flamesRef.current.forEach((flame, i) => {
-        if (!flame) return;
-        const delay = (i / FLAME_COUNT) * 1.4;
-        gsap.fromTo(
-          flame,
-          { opacity: 0.95, y: 0, scale: 1 },
-          {
-            opacity: 0,
-            y: 130 + Math.random() * 70,
-            scale: 0.2,
-            duration: 1.1 + Math.random() * 0.7,
-            ease: "power1.in",
-            repeat: -1,
-            delay,
-          },
-        );
-      });
 
       // Headline reveal
       if (headline) {
@@ -241,61 +178,6 @@ export default function RocketLaunch() {
         <p className="mt-1 text-star-dim">Δv 7.83 km·s⁻¹</p>
       </div>
 
-      {/* Rocket + trail anchored at center bottom */}
-      <div className="absolute inset-x-0 bottom-0 top-0 mx-auto flex items-end justify-center">
-        <div
-          ref={rocketRef}
-          className="relative left-1/2 bottom-0 will-change-transform"
-          style={{ transformOrigin: "50% 80%" }}
-        >
-          {/* Trail glow */}
-          <div
-            ref={trailRef}
-            aria-hidden="true"
-            className="absolute left-1/2 top-full h-[80vh] w-[110px] -translate-x-1/2 origin-top will-change-transform"
-            style={{
-              background:
-                "linear-gradient(to bottom, rgba(255,255,255,0.85), rgba(0,212,255,0.7) 12%, rgba(123,47,247,0.4) 40%, rgba(255,47,224,0.1) 80%, transparent)",
-              filter: "blur(14px)",
-              maskImage: "linear-gradient(to bottom, black, transparent)",
-              WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-            }}
-          />
-
-          {/* Flame particles */}
-          <div className="absolute left-1/2 top-full -translate-x-1/2">
-            {Array.from({ length: FLAME_COUNT }).map((_, i) => {
-              const left = (Math.random() - 0.5) * 26;
-              const size = 6 + Math.random() * 10;
-              const palette =
-                i % 3 === 0 ? "#ffe9b8" : i % 3 === 1 ? "#00d4ff" : "#ff2fe0";
-              return (
-                <div
-                  key={i}
-                  ref={(el) => {
-                    flamesRef.current[i] = el;
-                  }}
-                  className="absolute rounded-full will-change-transform"
-                  style={{
-                    left,
-                    top: 0,
-                    width: size,
-                    height: size,
-                    background: `radial-gradient(circle, ${palette} 0%, ${palette}55 60%, transparent 100%)`,
-                    filter: "blur(1.2px)",
-                    transform: "translate(-50%, 0)",
-                  }}
-                  aria-hidden="true"
-                />
-              );
-            })}
-          </div>
-
-          {/* Rocket SVG */}
-          <Rocket />
-        </div>
-      </div>
-
       {/* CTA copy */}
       <div
         ref={headlineRef}
@@ -357,77 +239,5 @@ export default function RocketLaunch() {
         </div>
       </div>
     </section>
-  );
-}
-
-function Rocket() {
-  return (
-    <svg
-      width="84"
-      height="220"
-      viewBox="0 0 84 220"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="drop-shadow-[0_0_30px_rgba(0,212,255,0.5)]"
-    >
-      <defs>
-        <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f6f6ff" />
-          <stop offset="55%" stopColor="#cfd0e8" />
-          <stop offset="100%" stopColor="#7c7eaf" />
-        </linearGradient>
-        <linearGradient id="windowGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4dffff" />
-          <stop offset="100%" stopColor="#00d4ff" />
-        </linearGradient>
-        <linearGradient id="finGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#7b2ff7" />
-          <stop offset="100%" stopColor="#ff2fe0" />
-        </linearGradient>
-      </defs>
-      {/* Nose cone */}
-      <path
-        d="M42 0 C 32 22, 22 50, 22 78 H 62 C 62 50, 52 22, 42 0 Z"
-        fill="url(#bodyGrad)"
-        stroke="#0a0a2e"
-        strokeWidth="0.8"
-      />
-      {/* Body */}
-      <rect
-        x="22"
-        y="78"
-        width="40"
-        height="100"
-        fill="url(#bodyGrad)"
-        stroke="#0a0a2e"
-        strokeWidth="0.8"
-      />
-      {/* Window */}
-      <circle cx="42" cy="100" r="8" fill="url(#windowGrad)" stroke="#0a0a2e" strokeWidth="0.8" />
-      <circle cx="39" cy="97" r="2.4" fill="#e8e8ff" opacity="0.85" />
-      {/* Body details */}
-      <rect x="22" y="120" width="40" height="3" fill="#0a0a2e" opacity="0.5" />
-      <rect x="22" y="148" width="40" height="2" fill="#0a0a2e" opacity="0.4" />
-      <rect x="32" y="156" width="20" height="14" fill="#0a0a2e" opacity="0.55" rx="1" />
-      <text
-        x="42"
-        y="166"
-        textAnchor="middle"
-        fontFamily="Orbitron, Arial, sans-serif"
-        fontSize="6.5"
-        fill="#00d4ff"
-        fontWeight="700"
-        letterSpacing="0.5"
-      >
-        ÆTHER
-      </text>
-      {/* Fins */}
-      <path d="M22 150 L 6 200 L 22 200 Z" fill="url(#finGrad)" stroke="#0a0a2e" strokeWidth="0.8" />
-      <path d="M62 150 L 78 200 L 62 200 Z" fill="url(#finGrad)" stroke="#0a0a2e" strokeWidth="0.8" />
-      {/* Engine */}
-      <rect x="28" y="178" width="28" height="14" fill="#1c1d33" stroke="#0a0a2e" strokeWidth="0.8" />
-      <rect x="30" y="192" width="24" height="8" fill="#3a3b59" stroke="#0a0a2e" strokeWidth="0.8" />
-    </svg>
   );
 }

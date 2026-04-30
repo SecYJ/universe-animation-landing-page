@@ -5,10 +5,12 @@ import * as THREE from "three";
 import Starfield3D from "./Starfield3D";
 import Nebula from "./Nebula";
 import Planet3D from "./Planet3D";
+import Rocket3D from "./Rocket3D";
 import { initScrollState, scrollState } from "../../lib/scrollProgress";
 import { applyScrollCamera } from "../../lib/sceneCamera";
 import { rectCenterToWorld, debounce } from "../../lib/dom";
 import { hoverRefs } from "../../lib/planetHover";
+import { rocketState } from "../RocketLaunch";
 
 const PLANET_DEF = [
   { cat: "EX-001", colorA: "#ffd9a8", colorB: "#6b3010", atmo: "#ffb547" },
@@ -69,6 +71,49 @@ function PlanetsLayer() {
   );
 }
 
+function RocketLayer() {
+  const { camera, size } = useThree();
+  const [pos, setPos] = useState<[number, number, number] | null>(null);
+
+  useEffect(() => {
+    const recompute = () => {
+      const el = document.getElementById("launch");
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      // Anchor at horizontal center, lower-third
+      const fakeRect = {
+        left: rect.left + rect.width * 0.5 - 60,
+        top: rect.top + rect.height * 0.7 - 60,
+        width: 120,
+        height: 120,
+      } as DOMRect;
+      const w = rectCenterToWorld(
+        fakeRect,
+        camera as THREE.PerspectiveCamera,
+        { width: size.width, height: size.height },
+        18,
+      );
+      setPos([w.x, w.y, w.z]);
+    };
+
+    recompute();
+    const debounced = debounce(recompute, 100);
+    window.addEventListener("resize", debounced);
+    window.addEventListener("scroll", debounced, { passive: true });
+    return () => {
+      window.removeEventListener("resize", debounced);
+      window.removeEventListener("scroll", debounced);
+    };
+  }, [camera, size]);
+
+  if (!pos) return null;
+  return (
+    <group position={pos}>
+      <Rocket3D progress={rocketState.progress} ignition={rocketState.ignition} />
+    </group>
+  );
+}
+
 function CameraRig() {
   const { camera } = useThree();
   useFrame(() => {
@@ -106,6 +151,7 @@ export default function UniverseScene() {
         <Nebula />
         <Starfield3D count={mobile ? 2000 : 6000} />
         <PlanetsLayer />
+        <RocketLayer />
         {!reduced && <CameraRig />}
         {!mobile && !reduced && (
           <EffectComposer>

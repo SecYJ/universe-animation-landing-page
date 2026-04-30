@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { exhaustVertex, exhaustFragment } from "./shaders/exhaust.glsl";
@@ -52,6 +52,13 @@ export default function Rocket3D({ progress, ignition }: Rocket3DProps) {
       }),
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      exhaustGeometry.dispose();
+      exhaustMaterial.dispose();
+    };
+  }, [exhaustGeometry, exhaustMaterial]);
 
   useFrame((_, dt) => {
     exhaustMaterial.uniforms.uTime.value += dt;
