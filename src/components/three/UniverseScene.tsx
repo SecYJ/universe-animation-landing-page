@@ -80,6 +80,7 @@ function RocketLayer() {
       const el = document.getElementById("launch");
       if (!el) return;
       const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
       // Anchor at horizontal center, lower-third
       const fakeRect = {
         left: rect.left + rect.width * 0.5 - 60,

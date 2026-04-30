@@ -88,6 +88,7 @@ export default function RocketLaunch() {
         ScrollTrigger.create({
           trigger: section,
           start: "top 50%",
+          once: true,
           onEnter: () => {
             flash.classList.add("white-flash");
             setTimeout(() => flash.classList.remove("white-flash"), 320);
