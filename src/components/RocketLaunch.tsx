@@ -20,6 +20,20 @@ export default function RocketLaunch() {
     const headline = headlineRef.current;
     if (!section || !sky) return;
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      // Show all animated content immediately, skip motion
+      if (section) {
+        section.querySelectorAll<HTMLElement>("[data-cta-line], [data-flash], [data-countdown]")
+          .forEach((el) => {
+            el.style.opacity = "1";
+            el.style.transform = "none";
+            el.style.filter = "none";
+          });
+      }
+      return;
+    }
+
     const ctx = gsap.context(() => {
       // Background gradient scrub: deep space → magenta dawn
       gsap.fromTo(
