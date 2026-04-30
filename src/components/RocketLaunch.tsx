@@ -4,6 +4,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+export const rocketState = {
+  progress: { current: 0 },
+  ignition: { current: 0 },
+};
+
 const FLAME_COUNT = 18;
 
 export default function RocketLaunch() {
@@ -114,6 +119,66 @@ export default function RocketLaunch() {
           },
         });
       }
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+        onUpdate: (self) => {
+          rocketState.progress.current = self.progress;
+          // Ignition: 0..1 over the first 25% of the section
+          rocketState.ignition.current = Math.min(1, self.progress / 0.25);
+        },
+      });
+
+      const countdown = section.querySelector<HTMLElement>("[data-countdown]");
+      if (countdown) {
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top bottom",
+          end: "+=25%",
+          scrub: true,
+          onUpdate: (self) => {
+            const t = Math.max(0, Math.round(10 * (1 - self.progress)));
+            countdown.textContent = `T-00:${t.toString().padStart(2, "0")}`;
+          },
+        });
+      }
+
+      const flash = section.querySelector<HTMLElement>("[data-flash]");
+      if (flash) {
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top 50%",
+          onEnter: () => {
+            flash.classList.add("white-flash");
+            setTimeout(() => flash.classList.remove("white-flash"), 320);
+          },
+        });
+      }
+
+      const shakeTl = gsap.to(section, {
+        x: () => gsap.utils.random(-3, 3),
+        y: () => gsap.utils.random(-2, 2),
+        duration: 0.04,
+        repeat: -1,
+        paused: true,
+      });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 50%",
+        end: "top -20%",
+        onUpdate: (self) => {
+          if (self.progress > 0 && self.progress < 0.7) {
+            if (!shakeTl.isActive()) shakeTl.play();
+          } else {
+            shakeTl.pause();
+            gsap.to(section, { x: 0, y: 0, duration: 0.2 });
+          }
+        },
+      });
     }, section);
 
     return () => ctx.revert();
@@ -133,6 +198,13 @@ export default function RocketLaunch() {
           background:
             "linear-gradient(180deg, #02020e 0%, #050520 40%, #0a0a2e 100%)",
         }}
+      />
+
+      <div
+        data-flash
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-0 bg-white"
+        style={{ opacity: 0 }}
       />
 
       {/* Atmosphere layers */}
@@ -161,7 +233,7 @@ export default function RocketLaunch() {
 
       {/* Telemetry text */}
       <div className="absolute left-6 top-6 font-body text-[10px] uppercase tracking-[0.32em] text-neon-blue/70 sm:left-10 sm:top-10">
-        <p>FLT/02 · LAUNCH WINDOW · T-00:00</p>
+        <p>FLT/02 · LAUNCH WINDOW · <span data-countdown>T-00:10</span></p>
         <p className="mt-1 text-star-dim">Pad LC-39A · Range green · Wind 4.2 m·s⁻¹</p>
       </div>
       <div className="absolute right-6 top-6 text-right font-body text-[10px] uppercase tracking-[0.32em] text-neon-blue/70 sm:right-10 sm:top-10">
