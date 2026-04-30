@@ -87,6 +87,25 @@ export default function SpaceTimeline() {
         },
       });
 
+      const comet = root.querySelector<HTMLElement>("[data-comet-head]");
+      if (comet) {
+        gsap.fromTo(
+          comet,
+          { top: "0%", opacity: 0 },
+          {
+            top: "100%",
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: root,
+              start: "top 70%",
+              end: "bottom 80%",
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+
       const items = root.querySelectorAll<HTMLDivElement>("[data-event]");
       items.forEach((item) => {
         const card = item.querySelector("[data-card]");
@@ -115,6 +134,25 @@ export default function SpaceTimeline() {
           },
         });
       });
+
+      // Per-event ignition flare
+      items.forEach((item) => {
+        const node = item.querySelector<HTMLElement>("[data-node]");
+        if (!node) return;
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 60%",
+          onEnter: () => {
+            const flare = document.createElement("span");
+            flare.className =
+              "ignite-flare pointer-events-none absolute inset-[-200%] rounded-full";
+            flare.style.background =
+              "radial-gradient(circle, rgba(0,212,255,0.7) 0%, rgba(123,47,247,0.3) 40%, transparent 70%)";
+            node.appendChild(flare);
+            setTimeout(() => flare.remove(), 1000);
+          },
+        });
+      });
     }, root);
 
     return () => ctx.revert();
@@ -123,30 +161,44 @@ export default function SpaceTimeline() {
   return (
     <div ref={rootRef} className="relative mx-auto max-w-5xl">
       {/* SVG center path */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-full -translate-x-1/2"
-        width="6"
-        viewBox="0 0 6 1000"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id="timelineGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#00d4ff" />
-            <stop offset="50%" stopColor="#7b2ff7" />
-            <stop offset="100%" stopColor="#ff2fe0" />
-          </linearGradient>
-        </defs>
-        <line x1="3" y1="0" x2="3" y2="1000" stroke="rgba(0,212,255,0.10)" strokeWidth="2" />
-        <path
-          ref={pathRef}
-          d="M3 0 L3 1000"
-          stroke="url(#timelineGrad)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+      <div className="pointer-events-none absolute left-1/2 top-0 h-full -translate-x-1/2">
+        <svg
+          aria-hidden="true"
+          className="h-full"
+          width="6"
+          viewBox="0 0 6 1000"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="timelineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#00d4ff" />
+              <stop offset="50%" stopColor="#7b2ff7" />
+              <stop offset="100%" stopColor="#ff2fe0" />
+            </linearGradient>
+          </defs>
+          <line x1="3" y1="0" x2="3" y2="1000" stroke="rgba(0,212,255,0.10)" strokeWidth="2" />
+          <path
+            ref={pathRef}
+            d="M3 0 L3 1000"
+            stroke="url(#timelineGrad)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div
+          data-comet-head
+          aria-hidden="true"
+          className="absolute left-1/2 top-0 h-4 w-4 -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(0,212,255,0.85) 45%, rgba(123,47,247,0) 80%)",
+            filter: "blur(1px)",
+            boxShadow: "0 0 22px rgba(0,212,255,0.9)",
+            opacity: 0,
+          }}
         />
-      </svg>
+      </div>
 
       <ol className="relative space-y-16 sm:space-y-20">
         {EVENTS.map((e, i) => {
