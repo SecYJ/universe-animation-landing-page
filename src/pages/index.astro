@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import UniverseScene from "../components/three/UniverseScene";
+import HUDOverlay from "../components/HUDOverlay";
 import HeroText from "../components/HeroText";
 import PlanetCards from "../components/PlanetCards";
 import StatsCounter from "../components/StatsCounter";
@@ -11,6 +12,7 @@ import RocketLaunch from "../components/RocketLaunch";
 <Layout>
   <!-- Persistent star field -->
   <UniverseScene client:load />
+  <HUDOverlay client:load />
 
   <!-- Top navigation -->
   <header
