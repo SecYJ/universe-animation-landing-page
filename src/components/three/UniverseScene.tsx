@@ -1,4 +1,4 @@
-import { useEffect, useEffect as useEffectR, useState } from "react";
+import { useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -21,13 +21,14 @@ function PlanetsLayer() {
   const { camera, size } = useThree();
   const [positions, setPositions] = useState<Record<string, [number, number, number]>>({});
 
-  useEffectR(() => {
+  useEffect(() => {
     const recompute = () => {
       const out: Record<string, [number, number, number]> = {};
       PLANET_DEF.forEach((p) => {
         const el = document.querySelector<HTMLElement>(`[data-planet-slot="${p.cat}"]`);
         if (!el) return;
         const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
         const w = rectCenterToWorld(
           rect,
           camera as THREE.PerspectiveCamera,
@@ -74,11 +75,6 @@ function CameraRig() {
     applyScrollCamera(camera, scrollState.progress);
   });
   return null;
-}
-
-function isMobile() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(max-width: 768px)").matches;
 }
 
 export default function UniverseScene() {

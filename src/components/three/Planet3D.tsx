@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { planetVertex, planetFragment } from "./shaders/planet.glsl";
@@ -41,6 +41,8 @@ export default function Planet3D({
       }),
     [colorA, colorB, atmo],
   );
+
+  useEffect(() => () => material.dispose(), [material]);
 
   useFrame((state, dt) => {
     const u = material.uniforms;
