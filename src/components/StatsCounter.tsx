@@ -121,58 +121,72 @@ export default function StatsCounter() {
   }, []);
 
   return (
-    <div
-      ref={rootRef}
-      className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4"
-    >
-      {STATS.map((s, i) => (
+    <div ref={rootRef} className="relative">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-12 -inset-y-8 -z-10 overflow-hidden"
+      >
         <div
-          key={s.label}
-          data-stat
-          data-target={s.value}
-          className="relative flex flex-col"
-        >
-          <div className="flex items-center gap-3 font-body text-[10px] uppercase tracking-[0.3em] text-star-dim">
-            <span className="text-neon-blue">0{i + 1}</span>
-            <span className="h-px flex-1 bg-neon-blue/20" />
-            <span>{s.unit}</span>
-          </div>
+          className="absolute left-1/2 top-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 origin-center"
+          style={{
+            background:
+              "conic-gradient(from 0deg, rgba(0,212,255,0) 0deg, rgba(0,212,255,0.18) 25deg, rgba(0,212,255,0) 60deg, transparent 360deg)",
+            animation: "orbit-spin 9s linear infinite",
+            mixBlendMode: "screen",
+            filter: "blur(8px)",
+          }}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+        {STATS.map((s, i) => (
+          <div
+            key={s.label}
+            data-stat
+            data-target={s.value}
+            className="relative flex flex-col"
+          >
+            <div className="flex items-center gap-3 font-body text-[10px] uppercase tracking-[0.3em] text-star-dim">
+              <span className="text-neon-blue">0{i + 1}</span>
+              <span className="h-px flex-1 bg-neon-blue/20" />
+              <span>{s.unit}</span>
+            </div>
 
-          <div className="mt-5 flex items-end gap-2">
-            <span
-              data-counter
-              className="font-heading text-5xl font-black leading-none tracking-tight text-star-white text-glow-blue sm:text-6xl"
-            >
-              0
-            </span>
-          </div>
+            <div className="mt-5 flex items-end gap-2">
+              <span
+                data-counter
+                className="font-heading text-5xl font-black leading-none tracking-tight text-star-white text-glow-blue sm:text-6xl"
+              >
+                0
+              </span>
+            </div>
 
-          <p className="mt-3 font-heading text-sm uppercase tracking-[0.28em] text-star-white/90">
-            {s.label}
-          </p>
-          <p className="mt-1 font-body text-xs text-star-dim">{s.caption}</p>
+            <p className="mt-3 font-heading text-sm uppercase tracking-[0.28em] text-star-white/90">
+              {s.label}
+            </p>
+            <p className="mt-1 font-body text-xs text-star-dim">{s.caption}</p>
 
-          <div className="relative mt-6 h-[3px] w-full overflow-visible rounded-full bg-neon-blue/10">
-            <div
-              data-bar
-              className="absolute inset-y-0 left-0 origin-left rounded-full bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple shadow-[0_0_18px_-2px_var(--color-neon-blue)]"
-              style={{ width: 0 }}
-            />
-            <div
-              data-comet
-              aria-hidden="true"
-              className="absolute -top-[4px] left-0 h-[11px] w-[11px] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(0,212,255,0.85) 50%, rgba(123,47,247,0) 80%)",
-                filter: "blur(0.5px)",
-                boxShadow: "0 0 18px rgba(0,212,255,0.9)",
-                opacity: 0,
-              }}
-            />
+            <div className="relative mt-6 h-[3px] w-full overflow-visible rounded-full bg-neon-blue/10">
+              <div
+                data-bar
+                className="absolute inset-y-0 left-0 origin-left rounded-full bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple shadow-[0_0_18px_-2px_var(--color-neon-blue)]"
+                style={{ width: 0 }}
+              />
+              <div
+                data-comet
+                aria-hidden="true"
+                className="absolute -top-[4px] left-0 h-[11px] w-[11px] rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(0,212,255,0.85) 50%, rgba(123,47,247,0) 80%)",
+                  filter: "blur(0.5px)",
+                  boxShadow: "0 0 18px rgba(0,212,255,0.9)",
+                  opacity: 0,
+                }}
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
