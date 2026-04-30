@@ -91,7 +91,7 @@ export default function StatsCounter() {
               counter.classList.add("ignite-flare");
               setTimeout(() => counter.classList.remove("ignite-flare"), 900);
             },
-          }, "<");
+          });
 
         const comet = item.querySelector<HTMLElement>("[data-comet]");
         if (!comet) return;

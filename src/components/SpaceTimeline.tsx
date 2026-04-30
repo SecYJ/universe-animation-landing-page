@@ -142,6 +142,7 @@ export default function SpaceTimeline() {
         ScrollTrigger.create({
           trigger: item,
           start: "top 60%",
+          once: true,
           onEnter: () => {
             const flare = document.createElement("span");
             flare.className =
