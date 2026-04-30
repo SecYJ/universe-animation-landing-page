@@ -20,21 +20,31 @@ const SECTIONS: Section[] = [
 export default function HUDOverlay() {
   const [section, setSection] = useState<Section>(SECTIONS[0]);
   const [tick, setTick] = useState(0);
+  const [timerText, setTimerText] = useState("T+00:00:00");
   const labelRef = useRef<HTMLSpanElement>(null);
   const timer = useRef(0);
+  const flickerTimeouts = useRef<number[]>([]);
 
   useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const update = () => {
       const p = scrollState.progress;
       const idx = Math.min(SECTIONS.length - 1, Math.floor(p * SECTIONS.length));
       setSection((prev) => {
         if (prev.id !== SECTIONS[idx].id && labelRef.current) {
-          // Flicker on change
-          const el = labelRef.current;
-          el.style.opacity = "0.15";
-          setTimeout(() => { el.style.opacity = "1"; }, 80);
-          setTimeout(() => { el.style.opacity = "0.4"; }, 160);
-          setTimeout(() => { el.style.opacity = "1"; }, 240);
+          // Flicker on change — cancel any pending flicker first
+          flickerTimeouts.current.forEach((id) => window.clearTimeout(id));
+          flickerTimeouts.current = [];
+
+          if (!reduced) {
+            // Flicker on change
+            const el = labelRef.current;
+            el.style.opacity = "0.15";
+            flickerTimeouts.current.push(window.setTimeout(() => { el.style.opacity = "1"; }, 80));
+            flickerTimeouts.current.push(window.setTimeout(() => { el.style.opacity = "0.4"; }, 160));
+            flickerTimeouts.current.push(window.setTimeout(() => { el.style.opacity = "1"; }, 240));
+          }
         }
         return SECTIONS[idx];
       });
@@ -43,7 +53,7 @@ export default function HUDOverlay() {
     const id = window.setInterval(update, 200);
 
     // Idle ticker
-    const tick = window.setInterval(() => {
+    const idleTicker = window.setInterval(() => {
       setTick((n) => n + 1);
     }, 4000);
 
@@ -53,14 +63,15 @@ export default function HUDOverlay() {
       const sec = Math.floor((Date.now() - t0) / 1000);
       const mm = String(Math.floor(sec / 60)).padStart(2, "0");
       const ss = String(sec % 60).padStart(2, "0");
-      const el = document.getElementById("hud-timer");
-      if (el) el.textContent = `T+00:${mm}:${ss}`;
+      setTimerText(`T+00:${mm}:${ss}`);
     }, 1000);
 
     return () => {
       window.clearInterval(id);
-      window.clearInterval(tick);
+      window.clearInterval(idleTicker);
       window.clearInterval(timer.current);
+      flickerTimeouts.current.forEach((fid) => window.clearTimeout(fid));
+      flickerTimeouts.current = [];
     };
   }, []);
 
@@ -88,7 +99,7 @@ export default function HUDOverlay() {
 
       <div className="absolute bottom-6 left-6 sm:left-10">
         <p className="text-star-dim">MISSION CLOCK</p>
-        <p id="hud-timer" className="mt-1 text-star-white">T+00:00:00</p>
+        <p className="mt-1 text-star-white">{timerText}</p>
       </div>
 
       <div className="absolute bottom-6 right-6 text-right sm:right-10">

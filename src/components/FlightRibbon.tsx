@@ -11,6 +11,11 @@ export default function FlightRibbon() {
     const path = pathRef.current;
     if (!path) return;
 
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(path, { strokeDashoffset: 0 });
+      return;
+    }
+
     const ctx = gsap.context(() => {
       const total = path.getTotalLength();
       gsap.set(path, { strokeDasharray: total, strokeDashoffset: total });
