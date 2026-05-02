@@ -19,20 +19,6 @@ export default function HeroText({
     const root = rootRef.current;
     if (!root) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      // Show all animated content immediately, skip motion
-      if (root) {
-        root.querySelectorAll<HTMLElement>("[data-letter], [data-sub], [data-meta], [data-eyebrow], [data-ring]")
-          .forEach((el) => {
-            el.style.opacity = "1";
-            el.style.transform = "none";
-            el.style.filter = "none";
-          });
-      }
-      return;
-    }
-
     const ctx = gsap.context(() => {
       const boot = root.querySelector<HTMLElement>("[data-boot]");
       const burst = root.querySelector<HTMLElement>("[data-burst]");

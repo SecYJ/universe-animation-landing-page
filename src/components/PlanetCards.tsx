@@ -55,25 +55,6 @@ export default function PlanetCards() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      // Show all animated content immediately, skip motion
-      if (section) {
-        section.querySelectorAll<HTMLElement>("[data-planet-slot], [data-tilt]")
-          .forEach((el) => {
-            el.style.opacity = "1";
-            el.style.transform = "none";
-            el.style.filter = "none";
-          });
-        cardsRef.current.forEach((card) => {
-          if (!card) return;
-          card.style.opacity = "1";
-          card.style.transform = "none";
-        });
-      }
-      return;
-    }
-
     const ctx = gsap.context(() => {
       cardsRef.current.forEach((card, i) => {
         if (!card) return;

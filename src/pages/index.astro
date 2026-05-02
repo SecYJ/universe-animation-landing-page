@@ -1,9 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import UniverseScene from "../components/three/UniverseScene";
-import HUDOverlay from "../components/HUDOverlay";
-import CursorComet from "../components/CursorComet";
-import FlightRibbon from "../components/FlightRibbon";
 import HeroText from "../components/HeroText";
 import PlanetCards from "../components/PlanetCards";
 import StatsCounter from "../components/StatsCounter";
@@ -14,9 +11,6 @@ import RocketLaunch from "../components/RocketLaunch";
 <Layout>
   <!-- Persistent star field -->
   <UniverseScene client:load />
-  <HUDOverlay client:load />
-  <CursorComet client:idle />
-  <FlightRibbon client:load />
 
   <!-- Top navigation -->
   <header

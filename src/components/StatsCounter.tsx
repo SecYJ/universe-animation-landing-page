@@ -50,26 +50,6 @@ export default function StatsCounter() {
     const root = rootRef.current;
     if (!root) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      // Show all animated content immediately, skip motion
-      if (root) {
-        root.querySelectorAll<HTMLElement>("[data-stat], [data-counter], [data-bar], [data-comet]")
-          .forEach((el) => {
-            el.style.opacity = "1";
-            el.style.transform = "none";
-            el.style.filter = "none";
-          });
-        root.querySelectorAll<HTMLElement>("[data-bar]").forEach((el) => {
-          el.style.width = "100%";
-        });
-        root.querySelectorAll<HTMLElement>("[data-counter]").forEach((el, i) => {
-          el.textContent = STATS[i] ? STATS[i].display(STATS[i].value) : el.textContent;
-        });
-      }
-      return;
-    }
-
     const ctx = gsap.context(() => {
       const items = root.querySelectorAll<HTMLDivElement>("[data-stat]");
       items.forEach((item, i) => {

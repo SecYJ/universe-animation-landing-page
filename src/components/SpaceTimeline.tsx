@@ -72,23 +72,6 @@ export default function SpaceTimeline() {
     const path = pathRef.current;
     if (!root || !path) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      // Show all animated content immediately, skip motion
-      if (root) {
-        root.querySelectorAll<HTMLElement>("[data-comet-head], [data-card], [data-node]")
-          .forEach((el) => {
-            el.style.opacity = "1";
-            el.style.transform = "none";
-            el.style.filter = "none";
-          });
-        // Show the full path immediately
-        path.style.strokeDasharray = "none";
-        path.style.strokeDashoffset = "0";
-      }
-      return;
-    }
-
     const ctx = gsap.context(() => {
       const total = path.getTotalLength();
       gsap.set(path, { strokeDasharray: total, strokeDashoffset: total });
